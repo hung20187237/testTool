@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id             String    @id @default(uuid())
+  username       String    @unique
+  accessToken    String // Encrypted in real app, plain for now as per scope
+  status         String    @default("ACTIVE") // ACTIVE, EXPIRED, ERROR, DISABLED
+  followersCount Int       @default(0)
+  lastSyncedAt   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  posts   Post[]
+  stories Story[]
+}
+
+model Post {
+  id          String    @id @default(uuid())
+  accountId   String
+  account     Account   @relation(fields: [accountId], references: [id])
+  caption     String?
+  mediaUrl    String
+  status      String    @default("DRAFT") // DRAFT, SCHEDULED, PUBLISHED, FAILED
+  scheduledAt DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Story {
+  id          String    @id @default(uuid())
+  accountId   String
+  account     Account   @relation(fields: [accountId], references: [id])
+  mediaUrl    String
+  status      String    @default("DRAFT") // DRAFT, SCHEDULED, PUBLISHED, FAILED
+  scheduledAt DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Job {
+  id        String   @id @default(uuid())
+  name      String
+  source    String   @default("MANUAL") // MANUAL, FILE, EXTERNAL_API
+  status    String   @default("NEW") // NEW, IN_PROGRESS, COMPLETED, PAUSED, STOPPED
+  config    String? // JSON string for config like { delayMin: 10, delayMax: 60, maxTasks: 50 }
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tasks Task[]
+}
+
+model Task {
+  id           String    @id @default(uuid())
+  jobId        String
+  job          Job       @relation(fields: [jobId], references: [id])
+  type         String // LIKE_POST, FOLLOW_USER, SHARE_POST
+  target       String // post_url, username, etc.
+  status       String    @default("PENDING") // PENDING, PROCESSING, SUCCESS, FAILED, SKIPPED
+  executedAt   DateTime?
+  errorMessage String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
