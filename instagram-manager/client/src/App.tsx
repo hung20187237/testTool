@@ -6,6 +6,8 @@ import Accounts from './pages/Accounts';
 import Posts from './pages/Posts';
 import Jobs from './pages/Jobs';
 
+import Settings from './pages/Settings';
+
 const queryClient = new QueryClient();
 
 function App() {
@@ -18,6 +20,7 @@ function App() {
             <Route path="accounts" element={<Accounts />} />
             <Route path="posts" element={<Posts />} />
             <Route path="jobs" element={<Jobs />} />
+            <Route path="settings" element={<Settings />} />
             <Route path="reports" element={<div className="p-6 text-gray-500">Reports Module (Coming Soon)</div>} />
           </Route>
         </Routes>

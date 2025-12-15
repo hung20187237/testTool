@@ -1,10 +1,67 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAccounts, addAccountManual, Account } from '../api/accounts';
-import { Card, Button, Modal, Form, Input, List, Avatar, Badge, Dropdown, Typography, Empty, Skeleton, message } from 'antd';
+import { Card, Button, Modal, Form, Input, Avatar, Badge, Dropdown, Typography, Empty, message } from 'antd';
+import styled from 'styled-components';
 import { PlusOutlined, MoreOutlined, ReloadOutlined, DeleteOutlined, InstagramOutlined } from '@ant-design/icons';
 
 const { Title, Text } = Typography;
+
+const PageContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* space-y-6 */
+`;
+
+const Header = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+`;
+
+const Grid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+`;
+
+const EmptyContainer = styled.div`
+  grid-column: 1 / -1;
+`;
+
+const AvatarWrapper = styled.div`
+  padding: 2px;
+  border-radius: 50%;
+  background: linear-gradient(to top right, #fbbf24, #ef4444, #a855f7); /* yellow-400, red-500, purple-500 */
+  display: inline-block;
+`;
+
+const CardTitle = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+`;
+
+const CardDescription = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+`;
+
+const InfoRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+`;
 
 const Accounts: React.FC = () => {
     const queryClient = useQueryClient();
@@ -31,8 +88,8 @@ const Accounts: React.FC = () => {
     };
 
     return (
-        <div className="space-y-6">
-            <div className="flex justify-between items-center">
+        <PageContainer>
+            <Header>
                 <div>
                     <Title level={2} style={{ margin: 0 }}>Instagram Accounts</Title>
                     <Text type="secondary">Manage your connected Instagram accounts.</Text>
@@ -45,7 +102,7 @@ const Accounts: React.FC = () => {
                 >
                     Add Account
                 </Button>
-            </div>
+            </Header>
 
             <Modal
                 title="Connect Instagram Account"
@@ -68,7 +125,7 @@ const Accounts: React.FC = () => {
                     >
                         <Input.Password placeholder="IG_..." />
                     </Form.Item>
-                    <Form.Item className="mb-0 text-right">
+                    <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
                         <Button onClick={() => setIsAdding(false)} style={{ marginRight: 8 }}>
                             Cancel
                         </Button>
@@ -80,30 +137,30 @@ const Accounts: React.FC = () => {
             </Modal>
 
             {isLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <Grid>
                     {[1, 2, 3].map((i) => (
                         <Card key={i} loading bordered={false} />
                     ))}
-                </div>
+                </Grid>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <Grid>
                     {accounts?.map((account) => (
                         <AccountCard key={account.id} account={account} />
                     ))}
 
                     {accounts?.length === 0 && (
-                        <div className="col-span-full">
+                        <EmptyContainer>
                             <Empty
                                 image={Empty.PRESENTED_IMAGE_SIMPLE}
                                 description="No accounts connected"
                             >
                                 <Button type="primary" onClick={() => setIsAdding(true)}>Connect Now</Button>
                             </Empty>
-                        </div>
+                        </EmptyContainer>
                     )}
-                </div>
+                </Grid>
             )}
-        </div>
+        </PageContainer>
     );
 };
 
@@ -126,36 +183,36 @@ const AccountCard: React.FC<{ account: Account }> = ({ account }) => {
         >
             <Card.Meta
                 avatar={
-                    <div className="p-[2px] rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-500">
+                    <AvatarWrapper>
                         <Avatar
                             src={`https://ui-avatars.com/api/?name=${account.username}&background=random`}
                             size={48}
                             style={{ border: '2px solid white' }}
                         />
-                    </div>
+                    </AvatarWrapper>
                 }
                 title={
-                    <div className="flex justify-between items-center">
+                    <CardTitle>
                         <span>{account.username}</span>
                         <Dropdown menu={{ items: menuItems }} placement="bottomRight">
                             <Button type="text" shape="circle" icon={<MoreOutlined />} />
                         </Dropdown>
-                    </div>
+                    </CardTitle>
                 }
                 description={
-                    <div className="space-y-2 mt-2">
-                        <div className="flex justify-between text-xs">
-                            <Text type="secondary">Connected</Text>
-                            <Text strong>{new Date(account.createdAt).toLocaleDateString()}</Text>
-                        </div>
-                        <div className="flex justify-between items-center">
+                    <CardDescription>
+                        <InfoRow>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Connected</Text>
+                            <Text strong style={{ fontSize: 12 }}>{new Date(account.createdAt).toLocaleDateString()}</Text>
+                        </InfoRow>
+                        <InfoRow>
                             <div>
-                                <Text type="secondary" className="text-xs block">Followers</Text>
+                                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Followers</Text>
                                 <Text strong>{account.followersCount.toLocaleString()}</Text>
                             </div>
                             <Badge status={statusColor} text={account.status} />
-                        </div>
-                    </div>
+                        </InfoRow>
+                    </CardDescription>
                 }
             />
         </Card>

@@ -8,6 +8,7 @@ export const getAccounts = async (req: Request, res: Response) => {
         });
         res.json(accounts);
     } catch (error) {
+        console.error('Error fetching accounts:', error);
         res.status(500).json({ error: 'Failed to fetch accounts' });
     }
 };

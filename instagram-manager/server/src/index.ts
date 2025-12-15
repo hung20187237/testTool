@@ -1,14 +1,15 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import accountRoutes from './routes/accountRoutes';
 import postRoutes from './routes/postRoutes';
 import storyRoutes from './routes/storyRoutes';
 import jobRoutes from './routes/jobRoutes';
+import settingsRoutes from './routes/settingsRoutes';
 import { startScheduler } from './services/scheduler';
 import { startWorker } from './services/worker';
-
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,6 +21,7 @@ app.use('/api/accounts', accountRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/stories', storyRoutes);
 app.use('/api/jobs', jobRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Start background services
 startScheduler();

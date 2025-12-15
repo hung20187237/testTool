@@ -3,11 +3,84 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getPosts, createPost, Post } from '../api/posts';
 import { getAccounts } from '../api/accounts';
 import { Card, Form, Input, Select, DatePicker, Button, Table, Tabs, Tag, message, Typography, Row, Col, Avatar } from 'antd';
+import styled from 'styled-components';
 import { SendOutlined, PictureOutlined, HeartOutlined, MessageOutlined, ShareAltOutlined, BookOutlined, MoreOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
+
+const PageContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* space-y-6 */
+`;
+
+const StickyContainer = styled.div`
+  position: sticky;
+  top: 24px;
+`;
+
+const PreviewLabel = styled(Text)`
+  text-transform: uppercase;
+  font-size: 12px;
+  margin-bottom: 12px;
+  display: block;
+`;
+
+const PreviewCard = styled(Card)`
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
+  max-width: 350px;
+  margin-left: auto;
+  margin-right: auto;
+  
+  .ant-card-body {
+    padding: 12px;
+  }
+`;
+
+const PreviewImage = styled.img`
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  width: 100%;
+`;
+
+const PreviewPlaceholder = styled.div`
+  aspect-ratio: 1 / 1;
+  background-color: #f3f4f6; /* bg-gray-100 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af; /* text-gray-400 */
+`;
+
+const PreviewHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+`;
+
+const UserInfo = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+`;
+
+const PreviewActions = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 20px;
+`;
+
+const ActionIcons = styled.div`
+  display: flex;
+  gap: 12px;
+`;
+
+const PreviewCaption = styled.div`
+  font-size: 14px;
+`;
 
 const Posts: React.FC = () => {
     const queryClient = useQueryClient();
@@ -98,7 +171,7 @@ const Posts: React.FC = () => {
     ];
 
     return (
-        <div className="space-y-6">
+        <PageContainer>
             <Tabs
                 activeKey={activeTab}
                 onChange={setActiveTab}
@@ -160,48 +233,46 @@ const Posts: React.FC = () => {
                                     </Card>
                                 </Col>
                                 <Col xs={24} lg={8}>
-                                    <div className="sticky top-6">
-                                        <Text type="secondary" strong className="uppercase text-xs mb-3 block">Preview</Text>
-                                        <Card
+                                    <StickyContainer>
+                                        <PreviewLabel type="secondary" strong>Preview</PreviewLabel>
+                                        <PreviewCard
                                             cover={
                                                 previewMedia ? (
-                                                    <img alt="preview" src={previewMedia} className="aspect-square object-cover" />
+                                                    <PreviewImage alt="preview" src={previewMedia} />
                                                 ) : (
-                                                    <div className="aspect-square bg-gray-100 flex items-center justify-center text-gray-400">
+                                                    <PreviewPlaceholder>
                                                         <PictureOutlined style={{ fontSize: 48 }} />
-                                                    </div>
+                                                    </PreviewPlaceholder>
                                                 )
                                             }
                                             bordered={false}
-                                            className="shadow-lg max-w-[350px] mx-auto"
-                                            bodyStyle={{ padding: 12 }}
                                         >
-                                            <div className="flex items-center justify-between mb-3">
-                                                <div className="flex items-center gap-2">
+                                            <PreviewHeader>
+                                                <UserInfo>
                                                     <Avatar
                                                         src={selectedAccount ? `https://ui-avatars.com/api/?name=${selectedAccount.username}&background=random` : undefined}
                                                         size="small"
                                                     />
-                                                    <Text strong className="text-sm">{selectedAccount?.username || 'username'}</Text>
-                                                </div>
+                                                    <Text strong style={{ fontSize: 14 }}>{selectedAccount?.username || 'username'}</Text>
+                                                </UserInfo>
                                                 <MoreOutlined />
-                                            </div>
+                                            </PreviewHeader>
 
-                                            <div className="flex justify-between mb-2 text-xl">
-                                                <div className="flex gap-3">
+                                            <PreviewActions>
+                                                <ActionIcons>
                                                     <HeartOutlined />
                                                     <MessageOutlined />
                                                     <ShareAltOutlined />
-                                                </div>
+                                                </ActionIcons>
                                                 <BookOutlined />
-                                            </div>
+                                            </PreviewActions>
 
-                                            <div className="text-sm">
-                                                <Text strong className="mr-2">{selectedAccount?.username || 'username'}</Text>
+                                            <PreviewCaption>
+                                                <Text strong style={{ marginRight: 8 }}>{selectedAccount?.username || 'username'}</Text>
                                                 <Text>{previewCaption || 'Your caption here...'}</Text>
-                                            </div>
-                                        </Card>
-                                    </div>
+                                            </PreviewCaption>
+                                        </PreviewCard>
+                                    </StickyContainer>
                                 </Col>
                             </Row>
                         ),
@@ -222,7 +293,7 @@ const Posts: React.FC = () => {
                     },
                 ]}
             />
-        </div>
+        </PageContainer>
     );
 };
 

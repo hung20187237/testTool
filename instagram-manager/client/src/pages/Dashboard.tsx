@@ -1,8 +1,40 @@
 import React from 'react';
-import { Card, Row, Col, Statistic, Table, Select, Tag, Progress, Typography, Avatar } from 'antd';
-import { UserOutlined, ShoppingOutlined, CheckCircleOutlined, RiseOutlined, ArrowUpOutlined } from '@ant-design/icons';
+import { Card, Row, Col, Statistic, Table, Tag, Progress, Typography } from 'antd';
+import styled from 'styled-components';
+import {
+    UserOutlined,
+    UnorderedListOutlined,
+    PictureOutlined,
+    HeartOutlined,
+    BarChartOutlined
+} from '@ant-design/icons';
 
-const { Title } = Typography;
+const { Title, Text } = Typography;
+
+const DashboardContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 48px; /* space-y-12 equivalent */
+`;
+
+const HeaderSection = styled.div`
+  /* No specific styles needed if just a wrapper, but good for future extensibility */
+`;
+
+const ChartPlaceholder = styled.div`
+  height: 256px; /* h-64 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f9fafb; /* bg-gray-50 */
+  border-radius: 8px;
+  border: 1px dashed #e5e7eb; /* border-gray-200 */
+`;
+
+const PlaceholderContent = styled.div`
+  text-align: center;
+  color: #9ca3af; /* text-gray-400 */
+`;
 
 const Dashboard: React.FC = () => {
     const columns = [
@@ -10,7 +42,7 @@ const Dashboard: React.FC = () => {
             title: 'Job Name',
             dataIndex: 'name',
             key: 'name',
-            render: (text: string) => <span className="font-medium">{text}</span>,
+            render: (text: string) => <Text strong>{text}</Text>,
         },
         {
             title: 'Status',
@@ -33,7 +65,7 @@ const Dashboard: React.FC = () => {
             title: 'Last Updated',
             dataIndex: 'updated',
             key: 'updated',
-            render: (text: string) => <span className="text-gray-500">{text}</span>,
+            render: (text: string) => <Text type="secondary">{text}</Text>,
         },
     ];
 
@@ -44,93 +76,78 @@ const Dashboard: React.FC = () => {
     ];
 
     return (
-        <div className="space-y-6">
-            <Title level={2}>Dashboard</Title>
+        <DashboardContainer>
+            <HeaderSection>
+                <Title level={2} style={{ margin: 0 }}>Dashboard</Title>
+                <Text type="secondary">Welcome back, here's what's happening today.</Text>
+            </HeaderSection>
 
-            <Row gutter={[16, 16]}>
+            <Row gutter={[24, 32]}>
                 <Col xs={24} sm={12} lg={6}>
-                    <Card bordered={false}>
+                    <Card bordered={false} hoverable>
                         <Statistic
                             title="Total Accounts"
                             value={12}
                             prefix={<UserOutlined />}
                             valueStyle={{ color: '#3f8600' }}
-                            suffix={<span className="text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded ml-2">+2 this week</span>}
                         />
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} lg={6}>
-                    <Card bordered={false}>
+                    <Card bordered={false} hoverable>
                         <Statistic
-                            title="Jobs Today"
+                            title="Active Jobs"
                             value={5}
-                            prefix={<ShoppingOutlined />}
-                            valueStyle={{ color: '#cf1322' }}
-                            suffix={<span className="text-xs text-gray-500 ml-2">3 active</span>}
-                        />
-                    </Card>
-                </Col>
-                <Col xs={24} sm={12} lg={6}>
-                    <Card bordered={false}>
-                        <Statistic
-                            title="Tasks Completed"
-                            value={1234}
-                            prefix={<CheckCircleOutlined />}
+                            prefix={<UnorderedListOutlined />}
                             valueStyle={{ color: '#1890ff' }}
-                            suffix={<span className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded ml-2">+15%</span>}
                         />
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} lg={6}>
-                    <Card bordered={false}>
+                    <Card bordered={false} hoverable>
                         <Statistic
-                            title="Follower Growth"
-                            value={450}
-                            prefix={<RiseOutlined />}
+                            title="Posts Scheduled"
+                            value={28}
+                            prefix={<PictureOutlined />}
+                            valueStyle={{ color: '#cf1322' }}
+                        />
+                    </Card>
+                </Col>
+                <Col xs={24} sm={12} lg={6}>
+                    <Card bordered={false} hoverable>
+                        <Statistic
+                            title="New Followers"
+                            value={1234}
+                            prefix={<HeartOutlined />}
                             valueStyle={{ color: '#722ed1' }}
-                            suffix={<ArrowUpOutlined className="text-green-500 ml-2" />}
                         />
                     </Card>
                 </Col>
             </Row>
 
-            <Row gutter={[16, 16]}>
+            <Row gutter={[24, 32]}>
                 <Col xs={24} lg={16}>
-                    <Card title="Follower Growth" extra={
-                        <Select defaultValue="7days" style={{ width: 120 }} bordered={false}>
-                            <Select.Option value="7days">Last 7 Days</Select.Option>
-                            <Select.Option value="30days">Last 30 Days</Select.Option>
-                        </Select>
-                    }>
-                        <div className="h-64 flex items-center justify-center bg-gray-50 rounded border border-dashed border-gray-200">
-                            <span className="text-gray-400">Chart Placeholder</span>
-                        </div>
+                    <Card title="Recent Activity" bordered={false} className="h-full">
+                        <Table
+                            columns={columns}
+                            dataSource={data}
+                            pagination={false}
+                            size="middle"
+                        />
                     </Card>
                 </Col>
                 <Col xs={24} lg={8}>
-                    <Card title="Top Active Accounts">
-                        <div className="space-y-4">
-                            {[1, 2, 3, 4, 5].map((i) => (
-                                <div key={i} className="flex items-center justify-between">
-                                    <div className="flex items-center space-x-3">
-                                        <Avatar size="small" icon={<UserOutlined />} />
-                                        <div>
-                                            <p className="text-sm font-medium m-0">user_account_{i}</p>
-                                            <p className="text-xs text-gray-500 m-0">12 jobs this week</p>
-                                        </div>
-                                    </div>
-                                    <Tag color="green">Active</Tag>
-                                </div>
-                            ))}
-                        </div>
+                    <Card title="Performance" bordered={false} className="h-full">
+                        <ChartPlaceholder>
+                            <PlaceholderContent>
+                                <BarChartOutlined style={{ fontSize: 48, marginBottom: 16 }} />
+                                <p>Chart Placeholder</p>
+                            </PlaceholderContent>
+                        </ChartPlaceholder>
                     </Card>
                 </Col>
             </Row>
-
-            <Card title="Recent Jobs" bordered={false}>
-                <Table columns={columns} dataSource={data} pagination={false} />
-            </Card>
-        </div>
+        </DashboardContainer>
     );
 };
 
